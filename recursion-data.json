@@ -1,0 +1,851 @@
+{
+  "title": "The Recursion Ladder",
+  "levels": [
+    {
+      "id": 1,
+      "name": "Recursion mechanics and base cases",
+      "sub": "Write the base case first, then the step that shrinks toward it.",
+      "study": "For each problem write the recursive definition before any code: the base case, the recursive call on a strictly smaller input, and the combining step. Trace the call stack by hand for n = 3: draw the frames, then the unwinding order. In #206 and #21 each frame returns the head of the transformed remainder instead of mutating shared state. #231 is the cleanest termination proof in the stage: the argument halves every call, so the depth is log n.",
+      "gate": "State base case, recursive step and the reason the argument shrinks, for every problem here, without looking at code. Explain the difference between working on the way down and on the way up, and give the depth and total call count for a naive recursive #509."
+    },
+    {
+      "id": 2,
+      "name": "Recursion on numbers and digits",
+      "sub": "Halve the number, strip a digit, or halve the search space. The state is a number, not an array.",
+      "study": "Two shapes recur: halving the argument (#50 fast power, #372, #390 elimination game) and consuming a number digit by digit (#273). For #50 handle a negative exponent and overflow at the negation. For #779 and #1545 derive the parent's index or symbol instead of building the whole string, and prove the mapping. For #1823 and #390 write the recurrence, then check it against a brute-force simulation on small n before trusting it.",
+      "gate": "Derive the halving recurrence and its log-depth cost for #50 and #390. Explain why #779 needs no string at all. Give the grouping rules for #273 including the teens, the zeros inside a group and the zero cases."
+    },
+    {
+      "id": 3,
+      "name": "Recursion on linked lists",
+      "sub": "Each frame owns one node and returns the rest of the answer.",
+      "study": "Decide what every frame returns: a new head, a count, or a node reached from the other end. #234 needs a comparison between the back half and the front, either by carrying an outer pointer down or by reversing in place. #2487 decides while unwinding, because the maximum to the right is only known then. #25 is #24 generalised: reverse k nodes, then attach the recursive result. Afterwards write each one iteratively and compare where the recursion was hiding state.",
+      "gate": "Explain what each frame returns and how the caller uses it. Handle a null head, a single node, and a group shorter than k. Give the stack depth for a 10^5-node list and say why the iterative version is the one you would ship."
+    },
+    {
+      "id": 4,
+      "name": "Recursion on trees",
+      "sub": "A tree is a recursive definition, so the traversal is the recursion.",
+      "study": "Write the same traversal three ways: return a value up (#104, #543), pass context down (#112), and do both at once (#124, #236). In #543 and #124 the answer is not what the function returns: separate the value handed to the parent from the best answer seen so far, and say where each lives. For #236 use the found-on-one-side-then-the-other rule and argue why the first node where both sides report a find is the answer.",
+      "gate": "For each problem state what the function returns and what it accumulates. Cover the empty tree and the single node. Give a tree where #124's best path turns at a node instead of running down to a leaf, and explain why returning only the downward path is still correct."
+    },
+    {
+      "id": 5,
+      "name": "Divide and conquer on trees",
+      "sub": "Choose the root, split the input, recurse on both halves, stitch them back.",
+      "study": "For #105 and #106 say why the root has to come from the preorder or postorder boundary, and how an index map keeps the split O(1). For #98 pass an allowed range down: comparing a node only with its parent is the classic wrong answer, and you should be able to produce the counterexample. #95 returns a list of trees per range, so the lesson is in combining the returned lists. #297 is the design test: pick a traversal and a null marker, then argue the decoder is its exact inverse.",
+      "gate": "Rebuild a tree by hand from two orders, then explain the index arithmetic that makes it O(n). Give the input that breaks the parent-only BST check. State encode and decode costs for #297 and handle the empty tree."
+    },
+    {
+      "id": 6,
+      "name": "Divide and conquer on arrays",
+      "sub": "Split the range, solve both halves, then combine across the split.",
+      "study": "Three combine shapes: keep the better half (#169, #53), count pairs across the split (#493), merge two sorted runs (#912, #148, #23). For #215 write quickselect with a random pivot and give the expected, not the worst, complexity. #241 recurses on the structure of an expression rather than on indices, and is where a memo first saves you from recomputing the same substrings.",
+      "gate": "Write the combine step for #53 and #493 and argue it counts every case exactly once. Explain why merge sort is O(n log n) while quickselect is only expected O(n). Say when the recursion depth is O(log n) and when it degrades to O(n)."
+    },
+    {
+      "id": 7,
+      "name": "Backtracking: subsets and combinations",
+      "sub": "Choose, explore, un-choose. Every leaf is one answer.",
+      "study": "Write one template: a path, a start index, a place to record, then a loop that takes each candidate and recurses. Subsets record at every node; fixed-length combinations record only at the target length; #39 may reuse the same index, #40 must move past it. #90 and #40 need the sort-then-skip rule: skip a duplicate only at the same depth. #22 prunes on a count instead of an index.",
+      "gate": "Explain why one template produces subsets, combinations and combinations with repetition. State the exact duplicate-skip condition for #90 and #40 and show what breaks if you skip at a different depth. Give the time cost in terms of nodes in the search tree, not n."
+    },
+    {
+      "id": 8,
+      "name": "Backtracking: permutations",
+      "sub": "Order matters, so the state is which items are used, not where the scan is.",
+      "study": "Two ways to avoid repeats: a used array, or swapping the current index with each later one. For #47 sort first and skip an equal value that was not used at this depth. #784 is the smallest permutation problem: two branches per character and no used array at all. #1415 and #60 ask for one specific ordering, so prune by counting how many completions a prefix allows instead of enumerating them.",
+      "gate": "Compare the used-array and swap formulations and say what each costs. Explain the duplicate rule for #47 with an example where the naive check fails. For #60 derive the block index and skip whole blocks rather than generating them."
+    },
+    {
+      "id": 9,
+      "name": "Backtracking with pruning",
+      "sub": "Fail early, and make the state cheap to undo.",
+      "study": "Every problem here needs an admissibility test before the recursive call: bounds (#93), a palindrome check (#131), a board invariant (#51, #37), or a remaining-sum test (#473, #698). Sort candidates first so the first failure prunes everything after it. In #473 and #698 bucket order and symmetry-breaking turn a timeout into a pass, and you should be able to say why the pruning stays sound. In #37 keep the row, column and box sets separate and restore them exactly.",
+      "gate": "State the pruning condition for each problem and give an input where it removes most of the search. Explain how you restore state exactly after a failed branch. Compare the search with and without sorting, and give the honest worst-case cost."
+    },
+    {
+      "id": 10,
+      "name": "Memoization, and where it becomes DP",
+      "sub": "Same state, same answer: cache it, then notice the cache is a table.",
+      "study": "Write the plain recursion first, then add a memo keyed on the exact state (#70, #198, #322, #494, #139). Prove the state is complete: two different histories that reach the same state must have the same future. Then rewrite the memo as a bottom-up table and say what the iteration order buys you. #329 and #312 are the hard end, where the state is a cell plus its last move, or an interval that grows from the last balloon burst.",
+      "gate": "Give state, transition and base case for every problem in the stage. Show one problem where memoizing the wrong key gives a wrong answer. Explain top-down memo against bottom-up DP in memory, call overhead and the order in which states become ready."
+    },
+    {
+      "id": 11,
+      "name": "Recursion to iteration",
+      "sub": "Every recursion is a stack you did not write. Write it.",
+      "study": "Convert each recursive solution into an explicit stack and compare the code. #94 and #145 are the drills: push-and-go-left for inorder, a two-phase marker for postorder. #114 has a Morris version in O(1) space: follow the threading and say why it is safe to restore. #173 and #341 put the same idea behind an interface, holding frames so the caller can pause. #394 and #224 are parsers: decide whether the stack holds frames or operands, and where the return value goes.",
+      "gate": "Convert a recursive traversal to an explicit stack without changing the output order. Explain where the return value lives when the frame is on your own stack. Give the stack depth of #224 for nested parentheses and the space difference against recursion."
+    },
+    {
+      "id": 12,
+      "name": "Mixed recognition: no pattern hints",
+      "sub": "No labels, no stage hints. Decide the shape yourself.",
+      "study": "Read only the statement. Before coding, write one line naming the shape: base case plus a shrinking argument, a divide step, a choose-explore-un-choose loop, or a memo key. Estimate the search-space size before committing to brute force. Several of these have a better non-recursive solution, and you should say so and justify the choice rather than defaulting to recursion.",
+      "gate": "For each problem name the shape and the state before writing code. Explain one problem you deliberately solved iteratively. Say which of these would time out with plain recursion and what you would add first."
+    }
+  ],
+  "problems": [
+    {
+      "num": 509,
+      "title": "Fibonacci Number",
+      "slug": "fibonacci-number",
+      "url": "https://leetcode.com/problems/fibonacci-number",
+      "diff": "Easy",
+      "i": 1,
+      "level": 1
+    },
+    {
+      "num": 344,
+      "title": "Reverse String",
+      "slug": "reverse-string",
+      "url": "https://leetcode.com/problems/reverse-string",
+      "diff": "Easy",
+      "i": 2,
+      "level": 1
+    },
+    {
+      "num": 206,
+      "title": "Reverse Linked List",
+      "slug": "reverse-linked-list",
+      "url": "https://leetcode.com/problems/reverse-linked-list",
+      "diff": "Easy",
+      "i": 3,
+      "level": 1
+    },
+    {
+      "num": 21,
+      "title": "Merge Two Sorted Lists",
+      "slug": "merge-two-sorted-lists",
+      "url": "https://leetcode.com/problems/merge-two-sorted-lists",
+      "diff": "Easy",
+      "i": 4,
+      "level": 1
+    },
+    {
+      "num": 231,
+      "title": "Power of Two",
+      "slug": "power-of-two",
+      "url": "https://leetcode.com/problems/power-of-two",
+      "diff": "Easy",
+      "i": 5,
+      "level": 1
+    },
+    {
+      "num": 125,
+      "title": "Valid Palindrome",
+      "slug": "valid-palindrome",
+      "url": "https://leetcode.com/problems/valid-palindrome",
+      "diff": "Easy",
+      "i": 6,
+      "level": 1
+    },
+    {
+      "num": 50,
+      "title": "Pow(x, n)",
+      "slug": "powx-n",
+      "url": "https://leetcode.com/problems/powx-n",
+      "diff": "Medium",
+      "i": 7,
+      "level": 2
+    },
+    {
+      "num": 372,
+      "title": "Super Pow",
+      "slug": "super-pow",
+      "url": "https://leetcode.com/problems/super-pow",
+      "diff": "Medium",
+      "i": 8,
+      "level": 2
+    },
+    {
+      "num": 779,
+      "title": "K-th Symbol in Grammar",
+      "slug": "k-th-symbol-in-grammar",
+      "url": "https://leetcode.com/problems/k-th-symbol-in-grammar",
+      "diff": "Medium",
+      "i": 9,
+      "level": 2
+    },
+    {
+      "num": 1545,
+      "title": "Find Kth Bit in Nth Binary String",
+      "slug": "find-kth-bit-in-nth-binary-string",
+      "url": "https://leetcode.com/problems/find-kth-bit-in-nth-binary-string",
+      "diff": "Medium",
+      "i": 10,
+      "level": 2
+    },
+    {
+      "num": 1823,
+      "title": "Find the Winner of the Circular Game",
+      "slug": "find-the-winner-of-the-circular-game",
+      "url": "https://leetcode.com/problems/find-the-winner-of-the-circular-game",
+      "diff": "Medium",
+      "i": 11,
+      "level": 2
+    },
+    {
+      "num": 390,
+      "title": "Elimination Game",
+      "slug": "elimination-game",
+      "url": "https://leetcode.com/problems/elimination-game",
+      "diff": "Medium",
+      "i": 12,
+      "level": 2
+    },
+    {
+      "num": 273,
+      "title": "Integer to English Words",
+      "slug": "integer-to-english-words",
+      "url": "https://leetcode.com/problems/integer-to-english-words",
+      "diff": "Hard",
+      "i": 13,
+      "level": 2
+    },
+    {
+      "num": 234,
+      "title": "Palindrome Linked List",
+      "slug": "palindrome-linked-list",
+      "url": "https://leetcode.com/problems/palindrome-linked-list",
+      "diff": "Easy",
+      "i": 14,
+      "level": 3
+    },
+    {
+      "num": 2,
+      "title": "Add Two Numbers",
+      "slug": "add-two-numbers",
+      "url": "https://leetcode.com/problems/add-two-numbers",
+      "diff": "Medium",
+      "i": 15,
+      "level": 3
+    },
+    {
+      "num": 24,
+      "title": "Swap Nodes in Pairs",
+      "slug": "swap-nodes-in-pairs",
+      "url": "https://leetcode.com/problems/swap-nodes-in-pairs",
+      "diff": "Medium",
+      "i": 16,
+      "level": 3
+    },
+    {
+      "num": 143,
+      "title": "Reorder List",
+      "slug": "reorder-list",
+      "url": "https://leetcode.com/problems/reorder-list",
+      "diff": "Medium",
+      "i": 17,
+      "level": 3
+    },
+    {
+      "num": 2487,
+      "title": "Remove Nodes From Linked List",
+      "slug": "remove-nodes-from-linked-list",
+      "url": "https://leetcode.com/problems/remove-nodes-from-linked-list",
+      "diff": "Medium",
+      "i": 18,
+      "level": 3
+    },
+    {
+      "num": 25,
+      "title": "Reverse Nodes in k-Group",
+      "slug": "reverse-nodes-in-k-group",
+      "url": "https://leetcode.com/problems/reverse-nodes-in-k-group",
+      "diff": "Hard",
+      "i": 19,
+      "level": 3
+    },
+    {
+      "num": 104,
+      "title": "Maximum Depth of Binary Tree",
+      "slug": "maximum-depth-of-binary-tree",
+      "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree",
+      "diff": "Easy",
+      "i": 20,
+      "level": 4
+    },
+    {
+      "num": 226,
+      "title": "Invert Binary Tree",
+      "slug": "invert-binary-tree",
+      "url": "https://leetcode.com/problems/invert-binary-tree",
+      "diff": "Easy",
+      "i": 21,
+      "level": 4
+    },
+    {
+      "num": 100,
+      "title": "Same Tree",
+      "slug": "same-tree",
+      "url": "https://leetcode.com/problems/same-tree",
+      "diff": "Easy",
+      "i": 22,
+      "level": 4
+    },
+    {
+      "num": 112,
+      "title": "Path Sum",
+      "slug": "path-sum",
+      "url": "https://leetcode.com/problems/path-sum",
+      "diff": "Easy",
+      "i": 23,
+      "level": 4
+    },
+    {
+      "num": 543,
+      "title": "Diameter of Binary Tree",
+      "slug": "diameter-of-binary-tree",
+      "url": "https://leetcode.com/problems/diameter-of-binary-tree",
+      "diff": "Easy",
+      "i": 24,
+      "level": 4
+    },
+    {
+      "num": 236,
+      "title": "Lowest Common Ancestor of a Binary Tree",
+      "slug": "lowest-common-ancestor-of-a-binary-tree",
+      "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree",
+      "diff": "Medium",
+      "i": 25,
+      "level": 4
+    },
+    {
+      "num": 124,
+      "title": "Binary Tree Maximum Path Sum",
+      "slug": "binary-tree-maximum-path-sum",
+      "url": "https://leetcode.com/problems/binary-tree-maximum-path-sum",
+      "diff": "Hard",
+      "i": 26,
+      "level": 4
+    },
+    {
+      "num": 108,
+      "title": "Convert Sorted Array to Binary Search Tree",
+      "slug": "convert-sorted-array-to-binary-search-tree",
+      "url": "https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree",
+      "diff": "Easy",
+      "i": 27,
+      "level": 5
+    },
+    {
+      "num": 98,
+      "title": "Validate Binary Search Tree",
+      "slug": "validate-binary-search-tree",
+      "url": "https://leetcode.com/problems/validate-binary-search-tree",
+      "diff": "Medium",
+      "i": 28,
+      "level": 5
+    },
+    {
+      "num": 105,
+      "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+      "url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal",
+      "diff": "Medium",
+      "i": 29,
+      "level": 5
+    },
+    {
+      "num": 106,
+      "title": "Construct Binary Tree from Inorder and Postorder Traversal",
+      "slug": "construct-binary-tree-from-inorder-and-postorder-traversal",
+      "url": "https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal",
+      "diff": "Medium",
+      "i": 30,
+      "level": 5
+    },
+    {
+      "num": 95,
+      "title": "Unique Binary Search Trees II",
+      "slug": "unique-binary-search-trees-ii",
+      "url": "https://leetcode.com/problems/unique-binary-search-trees-ii",
+      "diff": "Medium",
+      "i": 31,
+      "level": 5
+    },
+    {
+      "num": 109,
+      "title": "Convert Sorted List to Binary Search Tree",
+      "slug": "convert-sorted-list-to-binary-search-tree",
+      "url": "https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree",
+      "diff": "Medium",
+      "i": 32,
+      "level": 5
+    },
+    {
+      "num": 297,
+      "title": "Serialize and Deserialize Binary Tree",
+      "slug": "serialize-and-deserialize-binary-tree",
+      "url": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree",
+      "diff": "Hard",
+      "i": 33,
+      "level": 5
+    },
+    {
+      "num": 169,
+      "title": "Majority Element",
+      "slug": "majority-element",
+      "url": "https://leetcode.com/problems/majority-element",
+      "diff": "Easy",
+      "i": 34,
+      "level": 6
+    },
+    {
+      "num": 53,
+      "title": "Maximum Subarray",
+      "slug": "maximum-subarray",
+      "url": "https://leetcode.com/problems/maximum-subarray",
+      "diff": "Medium",
+      "i": 35,
+      "level": 6
+    },
+    {
+      "num": 912,
+      "title": "Sort an Array",
+      "slug": "sort-an-array",
+      "url": "https://leetcode.com/problems/sort-an-array",
+      "diff": "Medium",
+      "i": 36,
+      "level": 6
+    },
+    {
+      "num": 215,
+      "title": "Kth Largest Element in an Array",
+      "slug": "kth-largest-element-in-an-array",
+      "url": "https://leetcode.com/problems/kth-largest-element-in-an-array",
+      "diff": "Medium",
+      "i": 37,
+      "level": 6
+    },
+    {
+      "num": 241,
+      "title": "Different Ways to Add Parentheses",
+      "slug": "different-ways-to-add-parentheses",
+      "url": "https://leetcode.com/problems/different-ways-to-add-parentheses",
+      "diff": "Medium",
+      "i": 38,
+      "level": 6
+    },
+    {
+      "num": 148,
+      "title": "Sort List",
+      "slug": "sort-list",
+      "url": "https://leetcode.com/problems/sort-list",
+      "diff": "Medium",
+      "i": 39,
+      "level": 6
+    },
+    {
+      "num": 23,
+      "title": "Merge k Sorted Lists",
+      "slug": "merge-k-sorted-lists",
+      "url": "https://leetcode.com/problems/merge-k-sorted-lists",
+      "diff": "Hard",
+      "i": 40,
+      "level": 6
+    },
+    {
+      "num": 493,
+      "title": "Reverse Pairs",
+      "slug": "reverse-pairs",
+      "url": "https://leetcode.com/problems/reverse-pairs",
+      "diff": "Hard",
+      "i": 41,
+      "level": 6
+    },
+    {
+      "num": 257,
+      "title": "Binary Tree Paths",
+      "slug": "binary-tree-paths",
+      "url": "https://leetcode.com/problems/binary-tree-paths",
+      "diff": "Easy",
+      "i": 42,
+      "level": 7
+    },
+    {
+      "num": 78,
+      "title": "Subsets",
+      "slug": "subsets",
+      "url": "https://leetcode.com/problems/subsets",
+      "diff": "Medium",
+      "i": 43,
+      "level": 7
+    },
+    {
+      "num": 90,
+      "title": "Subsets II",
+      "slug": "subsets-ii",
+      "url": "https://leetcode.com/problems/subsets-ii",
+      "diff": "Medium",
+      "i": 44,
+      "level": 7
+    },
+    {
+      "num": 77,
+      "title": "Combinations",
+      "slug": "combinations",
+      "url": "https://leetcode.com/problems/combinations",
+      "diff": "Medium",
+      "i": 45,
+      "level": 7
+    },
+    {
+      "num": 39,
+      "title": "Combination Sum",
+      "slug": "combination-sum",
+      "url": "https://leetcode.com/problems/combination-sum",
+      "diff": "Medium",
+      "i": 46,
+      "level": 7
+    },
+    {
+      "num": 40,
+      "title": "Combination Sum II",
+      "slug": "combination-sum-ii",
+      "url": "https://leetcode.com/problems/combination-sum-ii",
+      "diff": "Medium",
+      "i": 47,
+      "level": 7
+    },
+    {
+      "num": 17,
+      "title": "Letter Combinations of a Phone Number",
+      "slug": "letter-combinations-of-a-phone-number",
+      "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number",
+      "diff": "Medium",
+      "i": 48,
+      "level": 7
+    },
+    {
+      "num": 22,
+      "title": "Generate Parentheses",
+      "slug": "generate-parentheses",
+      "url": "https://leetcode.com/problems/generate-parentheses",
+      "diff": "Medium",
+      "i": 49,
+      "level": 7
+    },
+    {
+      "num": 46,
+      "title": "Permutations",
+      "slug": "permutations",
+      "url": "https://leetcode.com/problems/permutations",
+      "diff": "Medium",
+      "i": 50,
+      "level": 8
+    },
+    {
+      "num": 47,
+      "title": "Permutations II",
+      "slug": "permutations-ii",
+      "url": "https://leetcode.com/problems/permutations-ii",
+      "diff": "Medium",
+      "i": 51,
+      "level": 8
+    },
+    {
+      "num": 784,
+      "title": "Letter Case Permutation",
+      "slug": "letter-case-permutation",
+      "url": "https://leetcode.com/problems/letter-case-permutation",
+      "diff": "Medium",
+      "i": 52,
+      "level": 8
+    },
+    {
+      "num": 1079,
+      "title": "Letter Tile Possibilities",
+      "slug": "letter-tile-possibilities",
+      "url": "https://leetcode.com/problems/letter-tile-possibilities",
+      "diff": "Medium",
+      "i": 53,
+      "level": 8
+    },
+    {
+      "num": 1415,
+      "title": "The k-th Lexicographical String of All Happy Strings of Length n",
+      "slug": "the-k-th-lexicographical-string-of-all-happy-strings-of-length-n",
+      "url": "https://leetcode.com/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n",
+      "diff": "Medium",
+      "i": 54,
+      "level": 8
+    },
+    {
+      "num": 60,
+      "title": "Permutation Sequence",
+      "slug": "permutation-sequence",
+      "url": "https://leetcode.com/problems/permutation-sequence",
+      "diff": "Hard",
+      "i": 55,
+      "level": 8
+    },
+    {
+      "num": 79,
+      "title": "Word Search",
+      "slug": "word-search",
+      "url": "https://leetcode.com/problems/word-search",
+      "diff": "Medium",
+      "i": 56,
+      "level": 9
+    },
+    {
+      "num": 131,
+      "title": "Palindrome Partitioning",
+      "slug": "palindrome-partitioning",
+      "url": "https://leetcode.com/problems/palindrome-partitioning",
+      "diff": "Medium",
+      "i": 57,
+      "level": 9
+    },
+    {
+      "num": 93,
+      "title": "Restore IP Addresses",
+      "slug": "restore-ip-addresses",
+      "url": "https://leetcode.com/problems/restore-ip-addresses",
+      "diff": "Medium",
+      "i": 58,
+      "level": 9
+    },
+    {
+      "num": 473,
+      "title": "Matchsticks to Square",
+      "slug": "matchsticks-to-square",
+      "url": "https://leetcode.com/problems/matchsticks-to-square",
+      "diff": "Medium",
+      "i": 59,
+      "level": 9
+    },
+    {
+      "num": 698,
+      "title": "Partition to K Equal Sum Subsets",
+      "slug": "partition-to-k-equal-sum-subsets",
+      "url": "https://leetcode.com/problems/partition-to-k-equal-sum-subsets",
+      "diff": "Medium",
+      "i": 60,
+      "level": 9
+    },
+    {
+      "num": 51,
+      "title": "N-Queens",
+      "slug": "n-queens",
+      "url": "https://leetcode.com/problems/n-queens",
+      "diff": "Hard",
+      "i": 61,
+      "level": 9
+    },
+    {
+      "num": 37,
+      "title": "Sudoku Solver",
+      "slug": "sudoku-solver",
+      "url": "https://leetcode.com/problems/sudoku-solver",
+      "diff": "Hard",
+      "i": 62,
+      "level": 9
+    },
+    {
+      "num": 70,
+      "title": "Climbing Stairs",
+      "slug": "climbing-stairs",
+      "url": "https://leetcode.com/problems/climbing-stairs",
+      "diff": "Easy",
+      "i": 63,
+      "level": 10
+    },
+    {
+      "num": 198,
+      "title": "House Robber",
+      "slug": "house-robber",
+      "url": "https://leetcode.com/problems/house-robber",
+      "diff": "Medium",
+      "i": 64,
+      "level": 10
+    },
+    {
+      "num": 139,
+      "title": "Word Break",
+      "slug": "word-break",
+      "url": "https://leetcode.com/problems/word-break",
+      "diff": "Medium",
+      "i": 65,
+      "level": 10
+    },
+    {
+      "num": 322,
+      "title": "Coin Change",
+      "slug": "coin-change",
+      "url": "https://leetcode.com/problems/coin-change",
+      "diff": "Medium",
+      "i": 66,
+      "level": 10
+    },
+    {
+      "num": 494,
+      "title": "Target Sum",
+      "slug": "target-sum",
+      "url": "https://leetcode.com/problems/target-sum",
+      "diff": "Medium",
+      "i": 67,
+      "level": 10
+    },
+    {
+      "num": 329,
+      "title": "Longest Increasing Path in a Matrix",
+      "slug": "longest-increasing-path-in-a-matrix",
+      "url": "https://leetcode.com/problems/longest-increasing-path-in-a-matrix",
+      "diff": "Hard",
+      "i": 68,
+      "level": 10
+    },
+    {
+      "num": 312,
+      "title": "Burst Balloons",
+      "slug": "burst-balloons",
+      "url": "https://leetcode.com/problems/burst-balloons",
+      "diff": "Hard",
+      "i": 69,
+      "level": 10
+    },
+    {
+      "num": 94,
+      "title": "Binary Tree Inorder Traversal",
+      "slug": "binary-tree-inorder-traversal",
+      "url": "https://leetcode.com/problems/binary-tree-inorder-traversal",
+      "diff": "Easy",
+      "i": 70,
+      "level": 11
+    },
+    {
+      "num": 145,
+      "title": "Binary Tree Postorder Traversal",
+      "slug": "binary-tree-postorder-traversal",
+      "url": "https://leetcode.com/problems/binary-tree-postorder-traversal",
+      "diff": "Easy",
+      "i": 71,
+      "level": 11
+    },
+    {
+      "num": 114,
+      "title": "Flatten Binary Tree to Linked List",
+      "slug": "flatten-binary-tree-to-linked-list",
+      "url": "https://leetcode.com/problems/flatten-binary-tree-to-linked-list",
+      "diff": "Medium",
+      "i": 72,
+      "level": 11
+    },
+    {
+      "num": 394,
+      "title": "Decode String",
+      "slug": "decode-string",
+      "url": "https://leetcode.com/problems/decode-string",
+      "diff": "Medium",
+      "i": 73,
+      "level": 11
+    },
+    {
+      "num": 173,
+      "title": "Binary Search Tree Iterator",
+      "slug": "binary-search-tree-iterator",
+      "url": "https://leetcode.com/problems/binary-search-tree-iterator",
+      "diff": "Medium",
+      "i": 74,
+      "level": 11
+    },
+    {
+      "num": 341,
+      "title": "Flatten Nested List Iterator",
+      "slug": "flatten-nested-list-iterator",
+      "url": "https://leetcode.com/problems/flatten-nested-list-iterator",
+      "diff": "Medium",
+      "i": 75,
+      "level": 11
+    },
+    {
+      "num": 224,
+      "title": "Basic Calculator",
+      "slug": "basic-calculator",
+      "url": "https://leetcode.com/problems/basic-calculator",
+      "diff": "Hard",
+      "i": 76,
+      "level": 11
+    },
+    {
+      "num": 200,
+      "title": "Number of Islands",
+      "slug": "number-of-islands",
+      "url": "https://leetcode.com/problems/number-of-islands",
+      "diff": "Medium",
+      "i": 77,
+      "level": 12
+    },
+    {
+      "num": 1372,
+      "title": "Longest ZigZag Path in a Binary Tree",
+      "slug": "longest-zigzag-path-in-a-binary-tree",
+      "url": "https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree",
+      "diff": "Medium",
+      "i": 78,
+      "level": 12
+    },
+    {
+      "num": 437,
+      "title": "Path Sum III",
+      "slug": "path-sum-iii",
+      "url": "https://leetcode.com/problems/path-sum-iii",
+      "diff": "Medium",
+      "i": 79,
+      "level": 12
+    },
+    {
+      "num": 87,
+      "title": "Scramble String",
+      "slug": "scramble-string",
+      "url": "https://leetcode.com/problems/scramble-string",
+      "diff": "Hard",
+      "i": 80,
+      "level": 12
+    },
+    {
+      "num": 44,
+      "title": "Wildcard Matching",
+      "slug": "wildcard-matching",
+      "url": "https://leetcode.com/problems/wildcard-matching",
+      "diff": "Hard",
+      "i": 81,
+      "level": 12
+    },
+    {
+      "num": 301,
+      "title": "Remove Invalid Parentheses",
+      "slug": "remove-invalid-parentheses",
+      "url": "https://leetcode.com/problems/remove-invalid-parentheses",
+      "diff": "Hard",
+      "i": 82,
+      "level": 12
+    },
+    {
+      "num": 679,
+      "title": "24 Game",
+      "slug": "24-game",
+      "url": "https://leetcode.com/problems/24-game",
+      "diff": "Hard",
+      "i": 83,
+      "level": 12
+    },
+    {
+      "num": 968,
+      "title": "Binary Tree Cameras",
+      "slug": "binary-tree-cameras",
+      "url": "https://leetcode.com/problems/binary-tree-cameras",
+      "diff": "Hard",
+      "i": 84,
+      "level": 12
+    }
+  ],
+  "metadata_checked": "2026-12-24",
+  "sources": [
+    "https://leetcode.com/graphql"
+  ]
+}

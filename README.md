@@ -1,11 +1,12 @@
-# Greedy + Heap Ladders
+# Greedy + Heap + Recursion Ladders
 
-Two practice tracks in one mobile-first, static tracker. No runtime dependencies.
+Three practice tracks in one mobile-first, static tracker. No runtime dependencies.
 
 - **Greedy:** the original 50 problems in 7 levels, with its existing ticks, notes and partial LeetCode snapshot preserved.
 - **Heap:** 74 problems in 12 stages, plus 6 implementation drills, study targets, checkpoints and delayed blank-editor retries.
+- **Recursion:** 84 problems in 12 stages, plus 6 implementation drills, study targets, checkpoints and delayed blank-editor retries.
 
-Open `index.html` for Greedy and use the **Heap** tab, or open `heap.html` directly. Both pages work without a server. For a local preview:
+Open `index.html` for Greedy and use the **Heap** or **Recursion** tab, or open `heap.html` and `recursion.html` directly. All pages work without a server. For a local preview:
 
 ```sh
 python3 -m http.server 8000
@@ -53,6 +54,42 @@ on 18 November 2026 against the problem pages in
 `heap-data.json` stores the exact source page for each entry. Platform labels and
 access can change. Grouping, study notes and checkpoints are this track's plan.
 
+## Recursion learning path
+
+| Stage | Type | Problems |
+| --- | --- | ---: |
+| 1 | Recursion mechanics and base cases | 6 |
+| 2 | Recursion on numbers and digits | 7 |
+| 3 | Recursion on linked lists | 6 |
+| 4 | Recursion on trees | 7 |
+| 5 | Divide and conquer on trees | 7 |
+| 6 | Divide and conquer on arrays | 8 |
+| 7 | Backtracking: subsets and combinations | 8 |
+| 8 | Backtracking: permutations | 6 |
+| 9 | Backtracking with pruning | 7 |
+| 10 | Memoization, and where it becomes DP | 7 |
+| 11 | Recursion to iteration | 7 |
+| 12 | Mixed recognition, without pattern hints | 8 |
+
+Start with the implementation lab: trace a call stack by hand, write one
+backtracking template, add a memo and then a table, convert a recursion to an
+explicit stack, and find your language's depth limit. Work through the stages in
+order rather than sorting the whole track by LeetCode difficulty. Read the study
+target before a stage and use its checkpoint before moving on.
+
+For every problem, record the base case, the recursive step, why the argument
+shrinks, the cost of the recursion tree, edge cases and an alternative approach.
+Return after 2-3 days and mark a blank-editor retry only when you solve without
+hints. Recursion here is the way of thinking, not a rule that the final code must
+recurse: several problems have a better iterative solution, and writing both is
+part of the exercise.
+
+Problem IDs, titles, difficulties and destinations for this track were resolved
+through LeetCode's own GraphQL API on 24 December 2026: every slug resolves and
+none is premium-only. `recursion-data.json` holds the verified metadata.
+Grouping, study notes and checkpoints are this track's plan, and LeetCode labels
+and access can change.
+
 ## Progress and privacy
 
 Heap uses **manual device-local progress**, with no claimed live LeetCode sync.
@@ -61,11 +98,12 @@ and difficulty filters can be combined. Notes, retries, implementation drills
 and mastery checks persist separately.
 
 - Original Greedy keys remain `greedy-ladder-v1` and `greedy-ladder-notes-v1`.
-- Heap uses `heap-ladder-v1` only. Completing an overlapping problem in one track
-  does not mark the other track.
+- Heap uses `heap-ladder-v1` only, and Recursion uses `recursion-ladder-v1` only.
+  Completing an overlapping problem in one track does not mark another track.
 - Use **Download Heap progress backup** and **Restore Heap backup** to move Heap
-  data between devices or keep a copy. Restoring asks before replacing Heap data
-  and never changes Greedy. Backups contain your notes: keep them private.
+  data between devices or keep a copy, and the same buttons on the Recursion page
+  for Recursion data. Restoring asks before replacing that track's data and never
+  changes the other tracks. Backups contain your notes: keep them private.
 - Local storage is scoped to the browser and origin. Changing deployment domains,
   opening a file instead of the hosted site, clearing browser data or using a
   different device will not carry the same saved state automatically.
@@ -93,14 +131,19 @@ labeled snapshot in place. The Heap page intentionally does not call this API.
 | `heap.html` | Generated, self-contained Heap tracker |
 | `heap.template.html` | Heap UI and device-local interactions |
 | `heap-data.json`, `build_heap.py` | Curriculum, metadata and Heap generator |
+| `recursion.html` | Generated, self-contained Recursion tracker |
+| `recursion.template.html` | Recursion UI and device-local interactions |
+| `recursion-data.json`, `build_recursion.py` | Curriculum, metadata and Recursion generator |
 | `api/progress.js` | Existing optional Greedy-only sync function |
-| `tests/tracker.cjs` | Browser regression tests for both tracks |
+| `tests/tracker.cjs` | Browser regression tests for Greedy and Heap |
+| `tests/recursion.cjs` | Browser regression tests for the Recursion track |
 
 Regenerate after changing source files:
 
 ```sh
 python3 build.py
 python3 build_heap.py
+python3 build_recursion.py
 ```
 
 No build step is needed to view the committed HTML. The generators resolve paths
@@ -112,13 +155,16 @@ relative to their own location, so they can run from any working directory.
 npm ci
 npx playwright install chromium
 npm test
+npm run test:recursion
 ```
 
 Or set `CHROME_PATH` to an installed Chrome executable before `npm test`.
 Tests start and stop their own local server and use an isolated browser profile.
-They check 74 problems / 12 stages, combined filters, two-digit stage selection,
-search, notes, completion, retry/drill/mastery persistence, backup/restore,
-invalid-backup rejection, Greedy's 50 problems and saved data, JavaScript errors,
-and horizontal overflow at 320/360/390/768/1440px. Screenshots go to the ignored
+`tests/tracker.cjs` checks 74 Heap problems / 12 stages, and `tests/recursion.cjs`
+checks 84 Recursion problems / 12 stages, with combined filters, two-digit stage
+selection, search, notes, completion, retry/drill/mastery persistence,
+backup/restore, invalid-backup rejection, Greedy's 50 problems and saved data,
+that the other tracks' saved keys are untouched, JavaScript errors, and
+horizontal overflow at 320/360/390/768/1440px. Screenshots go to the ignored
 `test-results/` folder. Desktop and mobile screenshots were also inspected.
 Live LeetCode authentication and deployment are not tested or changed here.
